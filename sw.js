@@ -1,5 +1,5 @@
 // Service Worker — Cálculo Piso Frete LIZ
-const CACHE = "liz-frete-v1";
+const CACHE = "liz-frete-v3";
 const ASSETS = [
   "./",
   "./index.html",

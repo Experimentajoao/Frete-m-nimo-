@@ -188,6 +188,30 @@
   /* Animação suave de aparição */
   .fade-in{animation:fadeIn .25s ease-out}
   @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* Campo que precisa ser preenchido manualmente */
+  input.needs-input{
+    border-color:var(--accent);
+    background:rgba(251,191,36,.08);
+    box-shadow:0 0 0 1px rgba(251,191,36,.4) inset;
+  }
+  input.needs-input::placeholder{color:#fbbf24;opacity:.7;font-weight:600}
+  .hint{
+    display:none;font-size:11px;color:var(--accent);font-weight:600;
+    margin-top:6px;letter-spacing:.2px;
+    align-items:center;gap:6px;
+  }
+  .hint::before{content:"⚠";font-size:13px}
+  .hint.show{display:flex}
+
+  /* Aviso global no card de eixos quando há campos pendentes */
+  .alert-box{
+    display:none;font-size:12px;color:#1a1300;font-weight:600;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    padding:10px 12px;border-radius:10px;margin-bottom:12px;line-height:1.4;
+  }
+  .alert-box.show{display:block}
+  .alert-box::before{content:"⚠ ";font-size:14px}
 </style>
 </head>
 <body>
@@ -218,10 +242,12 @@
       <div class="field" style="margin-bottom:0">
         <label for="km">KM</label>
         <input type="number" id="km" inputmode="numeric" step="1" min="0">
+        <div class="hint" id="hintKm">Digite a distância em KM</div>
       </div>
       <div class="field" style="margin-bottom:0">
         <label for="pedagio">Pedágio (R$)</label>
         <input type="number" id="pedagio" inputmode="decimal" step="0.01" min="0">
+        <div class="hint" id="hintPed">Sem cadastro p/ este eixo — digite o pedágio</div>
       </div>
     </div>
   </section>
@@ -231,7 +257,13 @@
     <h2>Veículo · Eixos</h2>
     <div class="info-box">
       Coeficientes (R$/km e Carga/Descarga) seguem a tabela ANTT —
-      Transporte Rodoviário de Carga Geral · Lotação.
+      Transporte Rodoviário de Carga Geral · Lotação. <br>
+      <strong>Eixos = nº de eixos carregados do veículo combinado</strong>
+      (6 ≈ 30-32 ton · 7 ≈ 36-40 ton · 9 ≈ 44-50 ton).
+    </div>
+    <div id="alertEixo" class="alert-box">
+      Para este nº de eixos não há valores cadastrados na planilha original.
+      Confira / edite os campos abaixo antes de calcular.
     </div>
     <div id="pillEixos" class="pill-group">
       <!-- preenchido por JS -->
@@ -252,6 +284,7 @@
       <div class="field" style="margin-bottom:0">
         <label for="carga">Carga (Ton)</label>
         <input type="number" id="carga" inputmode="numeric" step="1">
+        <div class="hint" id="hintCarga">Valor estimado — confira a carga real</div>
       </div>
       <div class="field" style="margin-bottom:0">
         <label for="sacosTon">Sacos / Ton</label>
@@ -281,6 +314,7 @@
       <div class="field">
         <label for="tracao">Frete Tração / Imposto (R$)</label>
         <input type="number" id="tracao" inputmode="decimal" step="1">
+        <div class="hint" id="hintTracao">Sem cadastro p/ este eixo — digite a tração/imposto</div>
       </div>
       <div class="field" style="margin-bottom:0">
         <label for="fob2">Preço FOB (R$/saco)</label>
@@ -378,7 +412,7 @@
     </details>
   </section>
 
-  <footer>v1.0 · Funciona offline · Adicione à tela inicial</footer>
+  <footer>v1.2 · Funciona offline · Adicione à tela inicial</footer>
 </main>
 
 <script>
@@ -449,36 +483,82 @@ function montarEixos(){
 
 function aplicarCidade(){
   const c = CIDADES[estado.cidadeIdx];
-  $("km").value = c.km || "";
-  // garante eixo válido p/ a cidade (apenas 6,7,9 em cidades padrão)
-  if (c.sigla !== "OUTRA" && ![6,7,9].includes(estado.eixo)){
-    estado.eixo = 6;
-    document.querySelectorAll("#pillEixos .pill").forEach(el=>el.classList.toggle("active", +el.dataset.eixo===6));
-  }
+  fieldKM(c.km);
   // modo padrão da cidade
   setModo(c.modo);
-  if (c.modo === "tracao" && c.tracao){
-    $("tracao").value = c.tracao[estado.eixo] ?? "";
-  }
   aplicarEixo();
 }
+
+/* Helpers para marcar campo como "precisa input" */
+function setNeedsInput(id, hintId, needs){
+  const inp = $(id);
+  if (needs){
+    inp.classList.add("needs-input");
+    inp.placeholder = "Digite o valor";
+    if (hintId) $(hintId).classList.add("show");
+  } else {
+    inp.classList.remove("needs-input");
+    inp.placeholder = "";
+    if (hintId) $(hintId).classList.remove("show");
+  }
+}
+
+function fieldKM(v){
+  if (v && v > 0){
+    $("km").value = v;
+    setNeedsInput("km", "hintKm", false);
+  } else {
+    $("km").value = "";
+    setNeedsInput("km", "hintKm", true);
+  }
+}
+
+/* Carga padrão por eixo (estimada proporcional p/ eixos 2-5 não cadastrados na planilha).
+   Para 6, 7 e 9 segue exatamente a planilha original. */
+const CARGA_PADRAO = {2:10, 3:14, 4:18, 5:25, 6:32, 7:38, 9:48};
 
 function aplicarEixo(){
   const c = CIDADES[estado.cidadeIdx];
   const e = estado.eixo;
 
-  // coeficiente e CD vêm da tabela ANTT
+  // Coeficiente e Carga/Descarga: SEMPRE da tabela ANTT (cobre todos os eixos)
   $("coef").value = COEF_KM[e] ?? "";
   $("cd").value   = COEF_CD[e] ?? "";
 
-  // pedágio e carga vêm da cidade (se cadastrados p/ aquele eixo)
-  if (c.ped && c.ped[e] !== undefined) $("pedagio").value = c.ped[e];
-  if (c.carga && c.carga[e] !== undefined) $("carga").value = c.carga[e];
-
-  // tração específica do eixo
-  if (c.modo==="tracao" && c.tracao && c.tracao[e]!==undefined){
-    $("tracao").value = c.tracao[e];
+  // === PEDÁGIO ===
+  // Cadastrado na planilha p/ este eixo? Aplica. Senão limpa e marca como "precisa input"
+  if (c.ped && c.ped[e] !== undefined && c.ped[e] > 0){
+    $("pedagio").value = c.ped[e];
+    setNeedsInput("pedagio", "hintPed", false);
+  } else {
+    $("pedagio").value = "";
+    setNeedsInput("pedagio", "hintPed", true);
   }
+
+  // === CARGA ===
+  // Cadastrada na planilha? Aplica. Senão usa padrão e avisa que é estimativa.
+  if (c.carga && c.carga[e] !== undefined){
+    $("carga").value = c.carga[e];
+    setNeedsInput("carga", "hintCarga", false);
+  } else {
+    $("carga").value = CARGA_PADRAO[e] ?? "";
+    setNeedsInput("carga", "hintCarga", true);
+  }
+
+  // === TRAÇÃO ===
+  if (c.modo === "tracao"){
+    if (c.tracao && c.tracao[e] !== undefined && c.tracao[e] > 0){
+      $("tracao").value = c.tracao[e];
+      setNeedsInput("tracao", "hintTracao", false);
+    } else {
+      $("tracao").value = "";
+      setNeedsInput("tracao", "hintTracao", true);
+    }
+  }
+
+  // === ALERTA GLOBAL (cidades padrão só têm dados p/ 6, 7 e 9 eixos) ===
+  const semCadastro = c.sigla !== "OUTRA" && ![6,7,9].includes(e);
+  $("alertEixo").classList.toggle("show", semCadastro);
 }
 
 function setModo(m){
@@ -553,8 +633,18 @@ function bind(){
   });
 
   // qualquer input recalcula em tempo real
+  // + remove o destaque "needs-input" assim que o usuário começa a digitar
+  const hintMap = {km:"hintKm", pedagio:"hintPed", carga:"hintCarga", tracao:"hintTracao"};
   ["km","pedagio","coef","cd","carga","sacosTon","fob","fob2","tracao"]
-    .forEach(id=>$(id).addEventListener("input", calcular));
+    .forEach(id => {
+      const el = $(id);
+      el.addEventListener("input", () => {
+        if (el.value !== "" && el.classList.contains("needs-input")){
+          setNeedsInput(id, hintMap[id], false);
+        }
+        calcular();
+      });
+    });
 }
 
 /* ============================================================
