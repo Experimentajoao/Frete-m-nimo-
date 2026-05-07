@@ -1,15 +1,16 @@
 {
-  "name": "Cotador LIZ Pro",
-  "short_name": "LIZ Pro",
-  "start_url": "index.html",
+  "name": "LIZ — Cálculo Piso de Frete",
+  "short_name": "Frete LIZ",
+  "description": "Calculadora de piso mínimo de frete rodoviário (ANTT) — funciona offline.",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#e9ecef",
-  "theme_color": "#004b9e",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0f172a",
+  "lang": "pt-BR",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

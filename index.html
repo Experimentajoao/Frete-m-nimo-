@@ -1,121 +1,597 @@
 <!DOCTYPE html>
-
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Cotador LIZ Pro</title>
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="LIZ Pro">
-    <meta name="theme-color" content="#004b9e">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cálculo Frete">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>LIZ — Cálculo Piso de Frete</title>
+<style>
+  :root{
+    --bg:#0b1220;
+    --panel:#111a2e;
+    --panel-2:#16223d;
+    --border:#1e2c4a;
+    --text:#e6edf7;
+    --muted:#8aa0c2;
+    --accent:#fbbf24;
+    --accent-2:#f59e0b;
+    --green:#34d399;
+    --blue:#60a5fa;
+    --pink:#f472b6;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,sans-serif;min-height:100vh}
+  body{
+    background:
+      radial-gradient(1200px 600px at -10% -20%, rgba(96,165,250,.12), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(251,191,36,.10), transparent 60%),
+      var(--bg);
+    padding-bottom:40px;
+  }
+
+  /* Topo */
+  header{
+    padding:22px 18px 14px;
+    display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:5;
+    background:linear-gradient(180deg,rgba(11,18,32,.95),rgba(11,18,32,.75) 70%,transparent);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+  }
+  header .brand{display:flex;align-items:center;gap:10px}
+  header .logo{
+    width:36px;height:36px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;color:#1a1300;box-shadow:0 4px 14px rgba(251,191,36,.35);
+    font-size:14px;letter-spacing:.5px;
+  }
+  header h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}
+  header .sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .status{
+    font-size:10px;padding:4px 8px;border-radius:999px;
+    background:rgba(52,211,153,.15);color:var(--green);
+    border:1px solid rgba(52,211,153,.3);font-weight:600;
+  }
+  .status.off{background:rgba(248,113,113,.15);color:#fca5a5;border-color:rgba(248,113,113,.3)}
+
+  /* Container */
+  main{padding:0 16px;max-width:560px;margin:0 auto}
+
+  /* Cards */
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:18px;
+    margin-bottom:14px;
+    box-shadow:var(--shadow);
+  }
+  .card h2{
+    margin:0 0 14px;font-size:13px;text-transform:uppercase;letter-spacing:1.5px;
+    color:var(--muted);font-weight:700;display:flex;align-items:center;gap:8px;
+  }
+  .card h2::before{
+    content:"";display:inline-block;width:4px;height:14px;border-radius:2px;
+    background:linear-gradient(180deg,var(--accent),var(--accent-2));
+  }
+
+  /* Form */
+  label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+  .field{margin-bottom:14px}
+  select,input[type=number],input[type=text]{
+    width:100%;padding:14px 14px;border-radius:12px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    color:var(--text);font-size:16px;font-weight:500;
+    appearance:none;-webkit-appearance:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  select{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238aa0c2' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;
+  }
+  select:focus,input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(251,191,36,.15)}
+
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+  .pill-group{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{
+    flex:1;min-width:90px;
+    padding:12px 10px;border-radius:12px;
+    background:var(--panel-2);border:1px solid var(--border);
+    color:var(--text);font-size:14px;font-weight:600;
+    cursor:pointer;text-align:center;
+    transition:all .15s;
+  }
+  .pill .small{display:block;font-size:10px;color:var(--muted);font-weight:500;margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+  .pill.active{
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    border-color:var(--accent);color:#1a1300;
+    box-shadow:0 6px 18px rgba(251,191,36,.35);
+  }
+  .pill.active .small{color:#5a4400}
+
+  /* Resultados */
+  .result-card{
+    background:linear-gradient(160deg,#142244,#0f1b36);
+    border:1px solid #1f3160;
+  }
+  .result-row{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:10px 0;border-bottom:1px dashed rgba(138,160,194,.18);
+  }
+  .result-row:last-child{border-bottom:none}
+  .result-row .label{font-size:13px;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0;margin:0}
+  .result-row .value{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+  .result-row.highlight{margin-top:6px;padding-top:14px;border-top:2px solid rgba(251,191,36,.3)}
+  .result-row.highlight .label{color:var(--accent);font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:1px}
+  .result-row.highlight .value{font-size:22px;color:var(--accent)}
+  .result-row.final .value{font-size:20px;color:var(--green)}
+  .result-row.final .label{color:var(--green);font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:1px}
+
+  .badge{
+    display:inline-block;padding:3px 8px;border-radius:6px;
+    background:rgba(96,165,250,.15);color:var(--blue);
+    font-size:10px;font-weight:700;letter-spacing:.5px;
+    border:1px solid rgba(96,165,250,.3);margin-left:6px;
+  }
+
+  /* Toggle / Tabs */
+  .tabs{
+    display:flex;background:var(--panel-2);border:1px solid var(--border);
+    border-radius:12px;padding:4px;margin-bottom:16px;
+  }
+  .tab{
+    flex:1;padding:10px;text-align:center;font-size:12px;font-weight:600;
+    border-radius:9px;cursor:pointer;color:var(--muted);
+    transition:all .2s;letter-spacing:.5px;text-transform:uppercase;
+  }
+  .tab.active{background:var(--panel);color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+
+  .info-box{
+    font-size:11px;color:var(--muted);
+    background:rgba(96,165,250,.06);border:1px solid rgba(96,165,250,.15);
+    border-radius:10px;padding:10px 12px;margin-bottom:14px;line-height:1.5;
+  }
+
+  details{
+    background:var(--panel-2);border:1px solid var(--border);
+    border-radius:12px;padding:0;margin-top:10px;overflow:hidden;
+  }
+  details summary{
+    list-style:none;cursor:pointer;padding:12px 14px;
+    font-size:13px;font-weight:600;color:var(--muted);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";font-size:18px;color:var(--muted);transition:transform .2s}
+  details[open] summary::after{content:"−"}
+  details .content{padding:0 14px 14px;font-size:12px;line-height:1.7;color:var(--text)}
+  details .content code{background:var(--panel);padding:2px 6px;border-radius:4px;color:var(--accent);font-family:ui-monospace,Consolas,monospace}
+
+  footer{text-align:center;padding:20px;font-size:10px;color:var(--muted);letter-spacing:.5px}
+
+  /* iOS safe-area */
+  @supports(padding:max(0px)){
+    header{padding-top:max(22px,env(safe-area-inset-top))}
+    main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  }
+
+  /* Animação suave de aparição */
+  .fade-in{animation:fadeIn .25s ease-out}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+</style>
 </head>
 <body>
-    <main class="app-container">
-        <header>
-            <h1>Cotador LIZ</h1>
-            <p>Painel de Cálculo Avançado</p>
-        </header>
 
-```
-    <form id="quote-form" autocomplete="off">
+<header>
+  <div class="brand">
+    <div class="logo">LIZ</div>
+    <div>
+      <h1>Cálculo Piso de Frete</h1>
+      <div class="sub">Transporte Rodoviário · Off-line</div>
+    </div>
+  </div>
+  <span id="netStatus" class="status">● ON</span>
+</header>
 
-        <fieldset class="section-box">
-            <legend>1. Rota e Pedágio</legend>
-            <div class="input-group">
-                <label for="destination">Autopreencher Destino</label>
-                <select id="destination">
-                    <!-- preenchido pelo script.js a partir do CONFIG -->
-                </select>
-            </div>
-            <div class="input-row">
-                <div class="input-group">
-                    <label for="km">Distância (KM)</label>
-                    <input type="number" id="km" placeholder="0" step="1" inputmode="numeric">
-                </div>
-                <div class="input-group">
-                    <label for="toll">Pedágio (R$)</label>
-                    <input type="number" id="toll" placeholder="0,00" step="0.01" inputmode="decimal">
-                </div>
-            </div>
-            <div class="input-group">
-                <label for="tracao">Tarifa Contratada — Referência (R$ / Ton)</label>
-                <input type="number" id="tracao" placeholder="0,00" step="0.01" inputmode="decimal">
-            </div>
-        </fieldset>
+<main>
 
-        <fieldset class="section-box">
-            <legend>2. Parâmetros de Transporte (ANTT)</legend>
-            <div class="input-group">
-                <label for="truck-axles">Perfil do Veículo (Atalho)</label>
-                <select id="truck-axles">
-                    <!-- preenchido pelo script.js -->
-                </select>
-            </div>
-            <div class="input-row">
-                <div class="input-group">
-                    <label for="ccd">Coef. Desloc. (CCD)</label>
-                    <input type="number" id="ccd" step="0.0001" inputmode="decimal">
-                </div>
-                <div class="input-group">
-                    <label for="cc">Taxa Carga (CC)</label>
-                    <input type="number" id="cc" step="0.01" inputmode="decimal">
-                </div>
-            </div>
-            <div class="input-row">
-                <div class="input-group">
-                    <label for="tons">Carga (Toneladas)</label>
-                    <input type="number" id="tons" step="1" inputmode="numeric">
-                </div>
-                <div class="input-group">
-                    <label for="sacks-per-ton">Sacos por Ton.</label>
-                    <input type="number" id="sacks-per-ton" step="1" inputmode="numeric">
-                </div>
-            </div>
-        </fieldset>
+  <!-- ================= Origem / Destino ================= -->
+  <section class="card">
+    <h2>Destino</h2>
 
-        <fieldset class="section-box">
-            <legend>3. Produto e Margem</legend>
-            <div class="input-row">
-                <div class="input-group">
-                    <label for="fob-price">Preço FOB (R$)</label>
-                    <input type="number" id="fob-price" step="0.01" inputmode="decimal">
-                </div>
-                <div class="input-group">
-                    <label for="margin">Margem / Acréscimo (%)</label>
-                    <input type="number" id="margin" step="0.1" inputmode="decimal">
-                </div>
-            </div>
-        </fieldset>
+    <div class="field">
+      <label for="cidade">Cidade</label>
+      <select id="cidade"></select>
+    </div>
 
-        <div class="summary-box">
-            <h4>Extrato do Cálculo</h4>
-            <div class="summary-line"><span>Custo Deslocamento (KM × CCD):</span> <strong id="out-dist">R$ 0,00</strong></div>
-            <div class="summary-line"><span>Frete Total (+ CC + Pedágio):</span> <strong id="out-total-freight">R$ 0,00</strong></div>
-            <div class="summary-line"><span>Frete por Tonelada:</span> <strong id="out-freight-ton">R$ 0,00</strong></div>
-            <div class="summary-line"><span>Frete por Saco:</span> <strong id="out-freight-sack">R$ 0,00</strong></div>
-            <div class="summary-line"><span>Tarifa Contratada / Saco (ref.):</span> <strong id="out-tracao">R$ 0,00</strong></div>
-        </div>
+    <div class="row">
+      <div class="field" style="margin-bottom:0">
+        <label for="km">KM</label>
+        <input type="number" id="km" inputmode="numeric" step="1" min="0">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="pedagio">Pedágio (R$)</label>
+        <input type="number" id="pedagio" inputmode="decimal" step="0.01" min="0">
+      </div>
+    </div>
+  </section>
 
-        <div class="result-card">
-            <span>Preço Final ao Cliente (Por Saco)</span>
-            <h2 id="final-price">R$ 0,00</h2>
-        </div>
+  <!-- ================= Eixos ================= -->
+  <section class="card">
+    <h2>Veículo · Eixos</h2>
+    <div class="info-box">
+      Coeficientes (R$/km e Carga/Descarga) seguem a tabela ANTT —
+      Transporte Rodoviário de Carga Geral · Lotação.
+    </div>
+    <div id="pillEixos" class="pill-group">
+      <!-- preenchido por JS -->
+    </div>
 
-        <div class="button-row">
-            <button type="button" class="btn-secondary" id="btn-reset">Limpar</button>
-            <button type="button" class="btn-primary" id="btn-share" disabled>
-                Compartilhar Proposta
-            </button>
-        </div>
-    </form>
+    <div class="row" style="margin-top:14px">
+      <div class="field" style="margin-bottom:0">
+        <label for="coef">Coeficiente (R$/km)</label>
+        <input type="number" id="coef" inputmode="decimal" step="0.0001">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="cd">Carga/Descarga (R$)</label>
+        <input type="number" id="cd" inputmode="decimal" step="0.01">
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:10px">
+      <div class="field" style="margin-bottom:0">
+        <label for="carga">Carga (Ton)</label>
+        <input type="number" id="carga" inputmode="numeric" step="1">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="sacosTon">Sacos / Ton</label>
+        <input type="number" id="sacosTon" inputmode="numeric" step="1" value="20">
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Modo BSB / GO ================= -->
+  <section class="card">
+    <h2>Modalidade</h2>
+    <div class="tabs">
+      <div class="tab active" data-mode="naldo">Naldo + FOB</div>
+      <div class="tab" data-mode="tracao">Tração/Imposto</div>
+    </div>
+
+    <!-- Modo Naldo -->
+    <div id="modeNaldo">
+      <div class="field" style="margin-bottom:0">
+        <label for="fob">Preço FOB (R$/saco)</label>
+        <input type="number" id="fob" inputmode="decimal" step="0.01" value="22.85">
+      </div>
+    </div>
+
+    <!-- Modo Tração -->
+    <div id="modeTracao" style="display:none">
+      <div class="field">
+        <label for="tracao">Frete Tração / Imposto (R$)</label>
+        <input type="number" id="tracao" inputmode="decimal" step="1">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="fob2">Preço FOB (R$/saco)</label>
+        <input type="number" id="fob2" inputmode="decimal" step="0.01" value="22.85">
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Resultado ================= -->
+  <section class="card result-card">
+    <h2>Resultado</h2>
+
+    <div class="result-row">
+      <span class="label">Frete <span class="badge">B × C</span></span>
+      <span class="value" id="rFrete">R$ 0,00</span>
+    </div>
+    <div class="result-row">
+      <span class="label">Carga / Descarga</span>
+      <span class="value" id="rCD">R$ 0,00</span>
+    </div>
+    <div class="result-row">
+      <span class="label">Pedágio</span>
+      <span class="value" id="rPed">R$ 0,00</span>
+    </div>
+    <div class="result-row highlight">
+      <span class="label">Total</span>
+      <span class="value" id="rTotal">R$ 0,00</span>
+    </div>
+    <div class="result-row">
+      <span class="label">Frete / Tonelada</span>
+      <span class="value" id="rTon">R$ 0,00</span>
+    </div>
+
+    <!-- Naldo -->
+    <div id="resNaldo">
+      <div class="result-row">
+        <span class="label">Frete / Saco (Naldo)</span>
+        <span class="value" id="rSacoN">R$ 0,00</span>
+      </div>
+      <div class="result-row">
+        <span class="label">Preço FOB</span>
+        <span class="value" id="rFob">R$ 0,00</span>
+      </div>
+      <div class="result-row final">
+        <span class="label">Preço Final</span>
+        <span class="value" id="rFinal">R$ 0,00</span>
+      </div>
+    </div>
+
+    <!-- Tração -->
+    <div id="resTracao" style="display:none">
+      <div class="result-row">
+        <span class="label">Frete/Saco · Tração</span>
+        <span class="value" id="rSacoT">R$ 0,00</span>
+      </div>
+      <div class="result-row">
+        <span class="label">Frete/Saco · Naldo</span>
+        <span class="value" id="rSacoN2">R$ 0,00</span>
+      </div>
+      <div class="result-row">
+        <span class="label">Preço FOB</span>
+        <span class="value" id="rFob2">R$ 0,00</span>
+      </div>
+      <div class="result-row final">
+        <span class="label">Preço Final (Naldo + FOB)</span>
+        <span class="value" id="rFinal2">R$ 0,00</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Tabela de coeficientes ================= -->
+  <section class="card">
+    <h2>Tabela ANTT · Carga Geral</h2>
+    <details>
+      <summary>Ver coeficientes por nº de eixos</summary>
+      <div class="content">
+        <strong>Deslocamento (CCD) — R$/km:</strong><br>
+        2 eixos: <code>3,6735</code> · 3 eixos: <code>4,6502</code> · 4 eixos: <code>5,3306</code><br>
+        5 eixos: <code>6,0112</code> · 6 eixos: <code>6,7301</code> · 7 eixos: <code>7,3085</code> · 9 eixos: <code>8,2680</code><br><br>
+        <strong>Carga e Descarga (CC) — R$:</strong><br>
+        2: <code>417,95</code> · 3: <code>509,43</code> · 4: <code>559,08</code> · 5: <code>610,08</code><br>
+        6: <code>660,12</code> · 7: <code>752,64</code> · 9: <code>815,30</code>
+      </div>
+    </details>
+    <details>
+      <summary>Fórmulas usadas</summary>
+      <div class="content">
+        <code>Frete = Coef × KM</code><br>
+        <code>Total = Frete + Carga/Descarga + Pedágio</code><br>
+        <code>Frete/Ton = Total ÷ Carga (Ton)</code><br>
+        <code>Frete/Saco = Frete/Ton ÷ 20</code><br>
+        <code>Preço Final = Frete/Saco + Preço FOB</code><br>
+        <em style="color:var(--muted)">Idêntico às fórmulas SUM da planilha original.</em>
+      </div>
+    </details>
+  </section>
+
+  <footer>v1.0 · Funciona offline · Adicione à tela inicial</footer>
 </main>
 
-<script src="script.js"></script>
-```
+<script>
+/* ============================================================
+   DADOS PRÉ-PREENCHIDOS — extraídos da planilha
+   ============================================================ */
 
+// Coeficientes ANTT — Carga Geral (Lotação)
+const COEF_KM = {2:3.6735, 3:4.6502, 4:5.3306, 5:6.0112, 6:6.7301, 7:7.3085, 9:8.2680};
+const COEF_CD = {2:417.95, 3:509.43, 4:559.08, 5:610.08, 6:660.12, 7:752.64, 9:815.30};
+
+// Cidades pré-cadastradas (com KM e pedágio padrão por nº de eixos)
+const CIDADES = [
+  {sigla:"BSB",  nome:"Brasília",         km:730, ped:{6:413.4, 7:482.3, 9:620.1}, modo:"naldo",  carga:{6:32,7:38,9:48}},
+  {sigla:"GO",   nome:"Cidade Ocidental", km:690, ped:{6:413.4, 7:482.3, 9:620.1}, modo:"tracao", carga:{6:32,7:38,9:48}, tracao:{6:215,7:211,9:196}},
+  {sigla:"GYN",  nome:"Goiânia / Entorno",km:880, ped:{6:466.8, 7:544.6, 9:700.2}, modo:"tracao", carga:{6:32,7:38,9:48}, tracao:{6:215,7:211,9:196}},
+  {sigla:"APS",  nome:"Anápolis",         km:825, ped:{6:457.8, 7:534.1, 9:686.7}, modo:"tracao", carga:{6:32,7:38,9:48}, tracao:{6:215,7:211,9:196}},
+  {sigla:"ITB",  nome:"Itumbiara",        km:696, ped:{6:532.8, 7:621.6, 9:799.2}, modo:"tracao", carga:{6:32,7:38,9:48}, tracao:{6:215,7:211,9:196}},
+  {sigla:"RV",   nome:"Rio Verde",        km:900, ped:{6:532.8, 7:621.6, 9:799.2}, modo:"tracao", carga:{6:32,7:38,9:48}, tracao:{6:215,7:211,9:196}},
+  {sigla:"SC",   nome:"Senador Canedo",   km:900, ped:{6:532.8, 7:621.6, 9:799.2}, modo:"tracao", carga:{6:32,7:38,9:48}, tracao:{6:215,7:211,9:196}},
+  {sigla:"CN",   nome:"Caldas Novas",     km:730, ped:{6:495.0, 7:577.5, 9:742.5}, modo:"tracao", carga:{6:32,7:38,9:48}, tracao:{6:215,7:211,9:196}},
+  {sigla:"OUTRA",nome:"Outra (digitar)",  km:0,   ped:{6:0,7:0,9:0},               modo:"naldo",  carga:{6:32,7:38,9:48}}
+];
+
+const EIXOS = [2,3,4,5,6,7,9];
+
+/* ============================================================
+   DOM helpers
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const fmt = v => isFinite(v) ? "R$ " + Number(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) : "R$ 0,00";
+
+/* ============================================================
+   ESTADO + INIT
+   ============================================================ */
+let estado = {
+  cidadeIdx: 0,
+  eixo: 6,
+  modo: "naldo"
+};
+
+function montarCidades(){
+  const sel = $("cidade");
+  CIDADES.forEach((c,i)=>{
+    const o = document.createElement("option");
+    o.value = i;
+    o.textContent = `${c.sigla} — ${c.nome}`;
+    sel.appendChild(o);
+  });
+}
+
+function montarEixos(){
+  const wrap = $("pillEixos");
+  EIXOS.forEach(e=>{
+    const p = document.createElement("div");
+    p.className = "pill" + (e===estado.eixo?" active":"");
+    p.dataset.eixo = e;
+    p.innerHTML = `<strong>${e}</strong><span class="small">eixos</span>`;
+    p.addEventListener("click",()=>{
+      estado.eixo = e;
+      document.querySelectorAll("#pillEixos .pill").forEach(el=>el.classList.toggle("active", +el.dataset.eixo===e));
+      aplicarEixo();
+      calcular();
+    });
+    wrap.appendChild(p);
+  });
+}
+
+function aplicarCidade(){
+  const c = CIDADES[estado.cidadeIdx];
+  $("km").value = c.km || "";
+  // garante eixo válido p/ a cidade (apenas 6,7,9 em cidades padrão)
+  if (c.sigla !== "OUTRA" && ![6,7,9].includes(estado.eixo)){
+    estado.eixo = 6;
+    document.querySelectorAll("#pillEixos .pill").forEach(el=>el.classList.toggle("active", +el.dataset.eixo===6));
+  }
+  // modo padrão da cidade
+  setModo(c.modo);
+  if (c.modo === "tracao" && c.tracao){
+    $("tracao").value = c.tracao[estado.eixo] ?? "";
+  }
+  aplicarEixo();
+}
+
+function aplicarEixo(){
+  const c = CIDADES[estado.cidadeIdx];
+  const e = estado.eixo;
+
+  // coeficiente e CD vêm da tabela ANTT
+  $("coef").value = COEF_KM[e] ?? "";
+  $("cd").value   = COEF_CD[e] ?? "";
+
+  // pedágio e carga vêm da cidade (se cadastrados p/ aquele eixo)
+  if (c.ped && c.ped[e] !== undefined) $("pedagio").value = c.ped[e];
+  if (c.carga && c.carga[e] !== undefined) $("carga").value = c.carga[e];
+
+  // tração específica do eixo
+  if (c.modo==="tracao" && c.tracao && c.tracao[e]!==undefined){
+    $("tracao").value = c.tracao[e];
+  }
+}
+
+function setModo(m){
+  estado.modo = m;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.mode===m));
+  $("modeNaldo").style.display   = m==="naldo"  ? "" : "none";
+  $("modeTracao").style.display  = m==="tracao" ? "" : "none";
+  $("resNaldo").style.display    = m==="naldo"  ? "" : "none";
+  $("resTracao").style.display   = m==="tracao" ? "" : "none";
+}
+
+/* ============================================================
+   CÁLCULO — espelha exatamente as fórmulas da planilha
+   D = B*C   |   G = D+E+F   |   I = G/H   |   J = I/20
+   Naldo final: L = J + K (FOB)
+   Tração:    Frete/Saco Tração = J(tração) / 20
+              Naldo            = I/20
+              Final            = Naldo + FOB
+   ============================================================ */
+function calcular(){
+  const coef = parseFloat($("coef").value)    || 0;
+  const km   = parseFloat($("km").value)      || 0;
+  const cd   = parseFloat($("cd").value)      || 0;
+  const ped  = parseFloat($("pedagio").value) || 0;
+  const carga= parseFloat($("carga").value)   || 0;
+  const sacosTon = parseFloat($("sacosTon").value) || 20;
+
+  const frete = coef * km;                                    // D = B*C
+  const total = frete + cd + ped;                             // G = D+E+F
+  const fretePorTon = carga > 0 ? total / carga : 0;          // I = G/H
+  const sacoNaldo   = fretePorTon / sacosTon;                 // J = I/20
+
+  $("rFrete").textContent = fmt(frete);
+  $("rCD").textContent    = fmt(cd);
+  $("rPed").textContent   = fmt(ped);
+  $("rTotal").textContent = fmt(total);
+  $("rTon").textContent   = fmt(fretePorTon);
+
+  if (estado.modo === "naldo"){
+    const fob   = parseFloat($("fob").value) || 0;
+    const final = sacoNaldo + fob;                            // L = J + K
+    $("rSacoN").textContent = fmt(sacoNaldo);
+    $("rFob").textContent   = fmt(fob);
+    $("rFinal").textContent = fmt(final);
+  } else {
+    const tracao = parseFloat($("tracao").value) || 0;
+    const fob2   = parseFloat($("fob2").value)   || 0;
+    const sacoTracao = tracao / sacosTon;                     // K = J/20 (Tração)
+    const finalT = sacoNaldo + fob2;                          // N = L + M
+    $("rSacoT").textContent  = fmt(sacoTracao);
+    $("rSacoN2").textContent = fmt(sacoNaldo);
+    $("rFob2").textContent   = fmt(fob2);
+    $("rFinal2").textContent = fmt(finalT);
+  }
+}
+
+/* ============================================================
+   EVENTOS
+   ============================================================ */
+function bind(){
+  $("cidade").addEventListener("change", e=>{
+    estado.cidadeIdx = +e.target.value;
+    aplicarCidade();
+    calcular();
+  });
+
+  document.querySelectorAll(".tab").forEach(t=>{
+    t.addEventListener("click", ()=>{
+      setModo(t.dataset.mode);
+      calcular();
+    });
+  });
+
+  // qualquer input recalcula em tempo real
+  ["km","pedagio","coef","cd","carga","sacosTon","fob","fob2","tracao"]
+    .forEach(id=>$(id).addEventListener("input", calcular));
+}
+
+/* ============================================================
+   STATUS DE REDE (apenas indicativo — app funciona offline)
+   ============================================================ */
+function netStatus(){
+  const el = $("netStatus");
+  const set = ()=>{
+    if (navigator.onLine){ el.textContent="● ON";    el.classList.remove("off"); }
+    else                 { el.textContent="● OFFLINE"; el.classList.add("off");  }
+  };
+  set();
+  window.addEventListener("online", set);
+  window.addEventListener("offline", set);
+}
+
+/* ============================================================
+   SERVICE WORKER — habilita uso 100% offline
+   ============================================================ */
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+document.addEventListener("DOMContentLoaded", ()=>{
+  montarCidades();
+  montarEixos();
+  $("cidade").value = 0;
+  aplicarCidade();
+  bind();
+  netStatus();
+  calcular();
+});
+</script>
 </body>
 </html>
