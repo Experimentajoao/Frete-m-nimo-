@@ -144,18 +144,6 @@
     border:1px solid rgba(96,165,250,.3);margin-left:6px;
   }
 
-  /* Toggle / Tabs */
-  .tabs{
-    display:flex;background:var(--panel-2);border:1px solid var(--border);
-    border-radius:12px;padding:4px;margin-bottom:16px;
-  }
-  .tab{
-    flex:1;padding:10px;text-align:center;font-size:12px;font-weight:600;
-    border-radius:9px;cursor:pointer;color:var(--muted);
-    transition:all .2s;letter-spacing:.5px;text-transform:uppercase;
-  }
-  .tab.active{background:var(--panel);color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.2)}
-
   .info-box{
     font-size:11px;color:var(--muted);
     background:rgba(96,165,250,.06);border:1px solid rgba(96,165,250,.15);
@@ -184,6 +172,41 @@
     header{padding-top:max(22px,env(safe-area-inset-top))}
     main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
   }
+
+  /* Campo informativo (visual de input, mas só leitura calculada) */
+  .info-display{
+    width:100%;padding:14px;border-radius:12px;
+    background:rgba(96,165,250,.08);
+    border:1px solid rgba(96,165,250,.25);
+    color:var(--blue);font-size:16px;font-weight:700;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* Toggle (switch iOS-like) p/ "Cobrar Tração/Imposto" */
+  .toggle-row{
+    display:flex;align-items:center;gap:12px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:12px;padding:12px 14px;
+  }
+  .toggle{position:relative;display:inline-block;width:50px;height:28px;flex-shrink:0;cursor:pointer}
+  .toggle input{opacity:0;width:0;height:0;position:absolute}
+  .toggle .slider{
+    position:absolute;inset:0;background:#2a3957;border-radius:999px;
+    transition:background .2s;
+  }
+  .toggle .slider::before{
+    content:"";position:absolute;top:3px;left:3px;
+    width:22px;height:22px;background:#fff;border-radius:50%;
+    transition:transform .2s;
+    box-shadow:0 2px 6px rgba(0,0,0,.3);
+  }
+  .toggle input:checked + .slider{
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  }
+  .toggle input:checked + .slider::before{transform:translateX(22px)}
+  .toggle-title{font-size:14px;font-weight:700;color:var(--text);line-height:1.2}
+  .toggle-sub{font-size:11px;color:var(--muted);margin-top:2px}
 
   /* Animação suave de aparição */
   .fade-in{animation:fadeIn .25s ease-out}
@@ -287,39 +310,36 @@
         <div class="hint" id="hintCarga">Valor estimado — confira a carga real</div>
       </div>
       <div class="field" style="margin-bottom:0">
-        <label for="sacosTon">Sacos / Ton</label>
-        <input type="number" id="sacosTon" inputmode="numeric" step="1" value="20">
+        <label>Sacos (50 kg)</label>
+        <div id="sacosDisplay" class="info-display">0</div>
       </div>
     </div>
   </section>
 
-  <!-- ================= Modo BSB / GO ================= -->
+  <!-- ================= Cobrança ================= -->
   <section class="card">
-    <h2>Modalidade</h2>
-    <div class="tabs">
-      <div class="tab active" data-mode="naldo">Naldo + FOB</div>
-      <div class="tab" data-mode="tracao">Tração/Imposto</div>
+    <h2>Cobrança</h2>
+
+    <div class="field">
+      <label for="fob">Preço FOB (R$/saco)</label>
+      <input type="number" id="fob" inputmode="decimal" step="0.01" value="22.85">
     </div>
 
-    <!-- Modo Naldo -->
-    <div id="modeNaldo">
-      <div class="field" style="margin-bottom:0">
-        <label for="fob">Preço FOB (R$/saco)</label>
-        <input type="number" id="fob" inputmode="decimal" step="0.01" value="22.85">
+    <div class="toggle-row">
+      <label class="toggle">
+        <input type="checkbox" id="cobrarTracao">
+        <span class="slider"></span>
+      </label>
+      <div>
+        <div class="toggle-title">Cobrar Tração / Imposto</div>
+        <div class="toggle-sub">Soma o imposto/saco ao preço final</div>
       </div>
     </div>
 
-    <!-- Modo Tração -->
-    <div id="modeTracao" style="display:none">
-      <div class="field">
-        <label for="tracao">Frete Tração / Imposto (R$)</label>
-        <input type="number" id="tracao" inputmode="decimal" step="1">
-        <div class="hint" id="hintTracao">Sem cadastro p/ este eixo — digite a tração/imposto</div>
-      </div>
-      <div class="field" style="margin-bottom:0">
-        <label for="fob2">Preço FOB (R$/saco)</label>
-        <input type="number" id="fob2" inputmode="decimal" step="0.01" value="22.85">
-      </div>
+    <div id="boxTracao" class="field" style="display:none;margin-top:14px;margin-bottom:0">
+      <label for="tracao">Frete Tração / Imposto (R$)</label>
+      <input type="number" id="tracao" inputmode="decimal" step="1">
+      <div class="hint" id="hintTracao">Sem cadastro p/ este eixo — digite a tração/imposto</div>
     </div>
   </section>
 
@@ -347,41 +367,21 @@
       <span class="label">Frete / Tonelada</span>
       <span class="value" id="rTon">R$ 0,00</span>
     </div>
-
-    <!-- Naldo -->
-    <div id="resNaldo">
-      <div class="result-row">
-        <span class="label">Frete / Saco (Naldo)</span>
-        <span class="value" id="rSacoN">R$ 0,00</span>
-      </div>
-      <div class="result-row">
-        <span class="label">Preço FOB</span>
-        <span class="value" id="rFob">R$ 0,00</span>
-      </div>
-      <div class="result-row final">
-        <span class="label">Preço Final</span>
-        <span class="value" id="rFinal">R$ 0,00</span>
-      </div>
+    <div class="result-row">
+      <span class="label">Frete / Saco (Naldo)</span>
+      <span class="value" id="rSacoN">R$ 0,00</span>
     </div>
-
-    <!-- Tração -->
-    <div id="resTracao" style="display:none">
-      <div class="result-row">
-        <span class="label">Frete/Saco · Tração</span>
-        <span class="value" id="rSacoT">R$ 0,00</span>
-      </div>
-      <div class="result-row">
-        <span class="label">Frete/Saco · Naldo</span>
-        <span class="value" id="rSacoN2">R$ 0,00</span>
-      </div>
-      <div class="result-row">
-        <span class="label">Preço FOB</span>
-        <span class="value" id="rFob2">R$ 0,00</span>
-      </div>
-      <div class="result-row final">
-        <span class="label">Preço Final (Naldo + FOB)</span>
-        <span class="value" id="rFinal2">R$ 0,00</span>
-      </div>
+    <div class="result-row">
+      <span class="label">Preço FOB</span>
+      <span class="value" id="rFob">R$ 0,00</span>
+    </div>
+    <div class="result-row" id="rowImposto" style="display:none">
+      <span class="label">Imposto / Saco</span>
+      <span class="value" id="rImposto">R$ 0,00</span>
+    </div>
+    <div class="result-row final">
+      <span class="label">Preço Final</span>
+      <span class="value" id="rFinal">R$ 0,00</span>
     </div>
   </section>
 
@@ -412,7 +412,7 @@
     </details>
   </section>
 
-  <footer>v1.2 · Funciona offline · Adicione à tela inicial</footer>
+  <footer>v1.5 · Funciona offline · Adicione à tela inicial</footer>
 </main>
 
 <script>
@@ -451,7 +451,7 @@ const fmt = v => isFinite(v) ? "R$ " + Number(v).toLocaleString("pt-BR",{minimum
 let estado = {
   cidadeIdx: 0,
   eixo: 6,
-  modo: "naldo"
+  cobrarTracao: false
 };
 
 function montarCidades(){
@@ -484,8 +484,6 @@ function montarEixos(){
 function aplicarCidade(){
   const c = CIDADES[estado.cidadeIdx];
   fieldKM(c.km);
-  // modo padrão da cidade
-  setModo(c.modo);
   aplicarEixo();
 }
 
@@ -546,14 +544,14 @@ function aplicarEixo(){
   }
 
   // === TRAÇÃO ===
-  if (c.modo === "tracao"){
-    if (c.tracao && c.tracao[e] !== undefined && c.tracao[e] > 0){
-      $("tracao").value = c.tracao[e];
-      setNeedsInput("tracao", "hintTracao", false);
-    } else {
-      $("tracao").value = "";
-      setNeedsInput("tracao", "hintTracao", true);
-    }
+  // Carrega o valor cadastrado (se houver). Se não houver, marca como "precisa input".
+  // O usuário decide pelo toggle se vai cobrar ou não.
+  if (c.tracao && c.tracao[e] !== undefined && c.tracao[e] > 0){
+    $("tracao").value = c.tracao[e];
+    setNeedsInput("tracao", "hintTracao", false);
+  } else {
+    $("tracao").value = "";
+    setNeedsInput("tracao", "hintTracao", true);
   }
 
   // === ALERTA GLOBAL (cidades padrão só têm dados p/ 6, 7 e 9 eixos) ===
@@ -561,22 +559,18 @@ function aplicarEixo(){
   $("alertEixo").classList.toggle("show", semCadastro);
 }
 
-function setModo(m){
-  estado.modo = m;
-  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.mode===m));
-  $("modeNaldo").style.display   = m==="naldo"  ? "" : "none";
-  $("modeTracao").style.display  = m==="tracao" ? "" : "none";
-  $("resNaldo").style.display    = m==="naldo"  ? "" : "none";
-  $("resTracao").style.display   = m==="tracao" ? "" : "none";
+function setCobrarTracao(on){
+  estado.cobrarTracao = on;
+  $("boxTracao").style.display  = on ? "" : "none";
+  $("rowImposto").style.display = on ? "" : "none";
 }
 
 /* ============================================================
-   CÁLCULO — espelha exatamente as fórmulas da planilha
+   CÁLCULO — fórmulas idênticas à planilha original
    D = B*C   |   G = D+E+F   |   I = G/H   |   J = I/20
-   Naldo final: L = J + K (FOB)
-   Tração:    Frete/Saco Tração = J(tração) / 20
-              Naldo            = I/20
-              Final            = Naldo + FOB
+   Frete/Saco Naldo  = Frete/Ton ÷ 20
+   Imposto/Saco       = Tração   ÷ 20  (apenas se "Cobrar Tração" ligado)
+   Preço Final = Frete/Saco Naldo + FOB + Imposto/Saco (se aplicável)
    ============================================================ */
 function calcular(){
   const coef = parseFloat($("coef").value)    || 0;
@@ -584,35 +578,40 @@ function calcular(){
   const cd   = parseFloat($("cd").value)      || 0;
   const ped  = parseFloat($("pedagio").value) || 0;
   const carga= parseFloat($("carga").value)   || 0;
-  const sacosTon = parseFloat($("sacosTon").value) || 20;
+  const fob  = parseFloat($("fob").value)     || 0;
 
-  const frete = coef * km;                                    // D = B*C
-  const total = frete + cd + ped;                             // G = D+E+F
+  // Saco fixo de 50 kg → 1 ton = 20 sacos (mesma lógica da planilha original)
+  const KG_POR_SACO = 50;
+  const sacosTon = 20;
+
+  // Nº de sacos = (carga em ton × 1000 kg) / 50 kg — apenas informativo
+  const numSacos = Math.round((carga * 1000) / KG_POR_SACO);
+  $("sacosDisplay").textContent = numSacos.toLocaleString("pt-BR");
+
+  const frete       = coef * km;                              // D = B*C
+  const total       = frete + cd + ped;                       // G = D+E+F
   const fretePorTon = carga > 0 ? total / carga : 0;          // I = G/H
   const sacoNaldo   = fretePorTon / sacosTon;                 // J = I/20
 
-  $("rFrete").textContent = fmt(frete);
-  $("rCD").textContent    = fmt(cd);
-  $("rPed").textContent   = fmt(ped);
-  $("rTotal").textContent = fmt(total);
-  $("rTon").textContent   = fmt(fretePorTon);
-
-  if (estado.modo === "naldo"){
-    const fob   = parseFloat($("fob").value) || 0;
-    const final = sacoNaldo + fob;                            // L = J + K
-    $("rSacoN").textContent = fmt(sacoNaldo);
-    $("rFob").textContent   = fmt(fob);
-    $("rFinal").textContent = fmt(final);
-  } else {
+  // Imposto/Saco — só conta se toggle "Cobrar Tração/Imposto" estiver ligado
+  let impostoSaco = 0;
+  if (estado.cobrarTracao){
     const tracao = parseFloat($("tracao").value) || 0;
-    const fob2   = parseFloat($("fob2").value)   || 0;
-    const sacoTracao = tracao / sacosTon;                     // K = J/20 (Tração)
-    const finalT = sacoNaldo + fob2;                          // N = L + M
-    $("rSacoT").textContent  = fmt(sacoTracao);
-    $("rSacoN2").textContent = fmt(sacoNaldo);
-    $("rFob2").textContent   = fmt(fob2);
-    $("rFinal2").textContent = fmt(finalT);
+    impostoSaco  = tracao / sacosTon;
   }
+
+  const finalSaco = sacoNaldo + fob + impostoSaco;
+
+  // Atualiza UI
+  $("rFrete").textContent   = fmt(frete);
+  $("rCD").textContent      = fmt(cd);
+  $("rPed").textContent     = fmt(ped);
+  $("rTotal").textContent   = fmt(total);
+  $("rTon").textContent     = fmt(fretePorTon);
+  $("rSacoN").textContent   = fmt(sacoNaldo);
+  $("rFob").textContent     = fmt(fob);
+  $("rImposto").textContent = fmt(impostoSaco);
+  $("rFinal").textContent   = fmt(finalSaco);
 }
 
 /* ============================================================
@@ -625,17 +624,16 @@ function bind(){
     calcular();
   });
 
-  document.querySelectorAll(".tab").forEach(t=>{
-    t.addEventListener("click", ()=>{
-      setModo(t.dataset.mode);
-      calcular();
-    });
+  // Toggle "Cobrar Tração/Imposto"
+  $("cobrarTracao").addEventListener("change", e=>{
+    setCobrarTracao(e.target.checked);
+    calcular();
   });
 
   // qualquer input recalcula em tempo real
   // + remove o destaque "needs-input" assim que o usuário começa a digitar
   const hintMap = {km:"hintKm", pedagio:"hintPed", carga:"hintCarga", tracao:"hintTracao"};
-  ["km","pedagio","coef","cd","carga","sacosTon","fob","fob2","tracao"]
+  ["km","pedagio","coef","cd","carga","fob","tracao"]
     .forEach(id => {
       const el = $(id);
       el.addEventListener("input", () => {
